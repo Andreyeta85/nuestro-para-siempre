@@ -1,0 +1,12 @@
+import {config} from './config.js';
+const $=id=>document.getElementById(id), token=new URLSearchParams(location.search).get('i') || new URLSearchParams(location.search).get('token');
+const demo=new URLSearchParams(location.search).has('demo'); let guest;
+async function rpc(name,body){const r=await fetch(`${config.url}/rest/v1/rpc/${name}`,{method:'POST',headers:{apikey:config.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('No se pudo completar la operación.');return r.json()}
+$('waze').href=config.waze;
+function reveal(){ $('unseal').classList.add('opening'); $('unseal').disabled=true; $('unseal2').disabled=true; setTimeout(()=>{ $('intro').hidden=true; $('invitation').hidden=false; $('invitation').classList.add('reveal'); window.scrollTo(0,0); },matchMedia('(prefers-reduced-motion: reduce)').matches?0:650); }
+$('unseal').onclick=$('unseal2').onclick=reveal;
+function tick(){let d=Math.max(0,new Date('2027-01-23T18:00:00-06:00')-Date.now());$('countdown').textContent=`Faltan ${Math.floor(d/86400000)} días, ${Math.floor(d/3600000)%24} horas y ${Math.floor(d/60000)%60} minutos`;};tick();setInterval(tick,1000);
+function open(){if(!guest){$('status').textContent='Abre tu enlace personalizado para confirmar.';return}$('rsvp').hidden=false;$('rsvp').scrollIntoView({behavior:'smooth'})};$('open').onclick=$('open2').onclick=open;
+$('answer').onchange=()=>{$('quantity').hidden=$('answer').value==='no'};
+try{guest=demo?{name:'Mely (demostración)',seats:3}:token?await rpc('get_invitation',{p_token:token}):null;if(guest){$('greeting').textContent=`¡Hola, ${guest.name}!`;$('seats').textContent=`Hemos reservado ${guest.seats} lugar(es) para ti.`;for(let i=1;i<=guest.seats;i++)$('number').add(new Option(i,i));$('number').value=guest.seats;if(guest.response){$('answer').value=guest.response;$('number').value=guest.attending||guest.seats;$('message').value=guest.message||'';$('answer').onchange()}}else $('status').textContent='Invitación sin código válido.'}catch(e){$('status').textContent=e.message}
+$('form').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;try{if(!demo)await rpc('save_rsvp',{p_token:token,p_response:$('answer').value,p_attending:$('answer').value==='yes'?Number($('number').value):0,p_message:$('message').value});$('status').textContent=demo?'Demostración: no se guardó ninguna respuesta.':'¡Gracias! Tu respuesta ha sido registrada.';$('rsvp').hidden=true}catch(e){$('status').textContent=e.message}finally{$('submit').disabled=false}};
