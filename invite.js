@@ -2,7 +2,7 @@ import {config} from './config.js';
 const $=id=>document.getElementById(id), token=new URLSearchParams(location.search).get('i') || new URLSearchParams(location.search).get('token');
 const demo=new URLSearchParams(location.search).has('demo'); let guest;
 async function rpc(name,body){const r=await fetch(`${config.url}/rest/v1/rpc/${name}`,{method:'POST',headers:{apikey:config.key,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error('No se pudo completar la operación.');return r.json()}
-$('waze').href='https://www.waze.com/ul?q=Los%20Cebollines%20zona%2010%20Guatemala';
+$('waze').href='https://www.waze.com/ul?q=Los%20Cebollines%20zona%209%20Guatemala';
 function fiesta(){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate)return;
  const layer=document.createElement('div');
